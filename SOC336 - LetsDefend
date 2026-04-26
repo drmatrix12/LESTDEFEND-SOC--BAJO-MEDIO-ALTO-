@@ -1,0 +1,30 @@
+# SOC336: Windows OLE Zero-Click RCE (CVE-2025-21298)
+
+## 📋 Descripción del Caso
+Análisis de la vulnerabilidad crítica en el componente **Windows Object Linking and Embedding (OLE)** detectada en el ejercicio **SOC336 de LetsDefend**. Esta falla permite la ejecución remota de código sin que el usuario abra el archivo, simplemente mediante el procesamiento del panel de vista previa.
+
+## 🔍 Análisis Técnico
+- **ID:** CVE-2025-21298
+- **Severidad:** Crítica (CVSS 9.8)
+- **Vector:** Red (Zero-Click)
+- **Componente Afectado:** `ole32.dll`
+
+### Escenario de Explotación
+1. El atacante envía un documento RTF/Docx malicioso.
+2. Outlook (o el Explorador de archivos) intenta renderizar el objeto OLE para la vista previa.
+3. Se produce un desbordamiento de memoria que ejecuta un shellcode.
+
+## 🛡️ Indicadores de Compromiso (IoCs)
+| Tipo | Valor | Descripción |
+| :--- | :--- | :--- |
+| **Hash SHA256** | `[Insertar Hash del Laboratorio]` | Archivo malicioso detectado en el host. |
+| **Proceso** | `outlook.exe` -> `cmd.exe` | Árbol de procesos sospechoso. |
+| **IP Destino** | `185.x.x.x` | Conexión C2 detectada en los logs de red. |
+
+## 🛠️ Detección (KQL / Sigma)
+```kql
+// Detección en Microsoft Sentinel
+DeviceProcessEvents
+| where ParentProcessName =~ "outlook.exe"
+| where ProcessName in~ ("cmd.exe", "powershell.exe", "wscript.exe")
+| project TimeGenerated, DeviceName, FileName, ProcessCommandLine
